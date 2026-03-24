@@ -1,0 +1,1432 @@
+<!-- Quiz Admin panel -->
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QuizForge — Admin Panel</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0f14;
+    --surface: #141720;
+    --surface2: #1a1f2e;
+    --border: #252a3a;
+    --border2: #2e3450;
+    --accent: #4f8ef7;
+    --accent2: #7c5cfc;
+    --accent3: #f7934f;
+    --green: #3ecf8e;
+    --red: #f76f6f;
+    --yellow: #f7c94f;
+    --text: #e8eaf0;
+    --muted: #7a80a0;
+    --muted2: #4a5070;
+    --font: 'Sora', sans-serif;
+    --mono: 'JetBrains Mono', monospace;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: var(--font);
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Sidebar */
+  .sidebar {
+    position: fixed;
+    left: 0; top: 0; bottom: 0;
+    width: 230px;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    z-index: 100;
+  }
+
+  .logo {
+    padding: 22px 20px 18px;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 10px;
+  }
+
+  .logo-icon {
+    width: 34px; height: 34px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border-radius: 9px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; font-weight: 700; color: #fff;
+  }
+
+  .logo-text { font-size: 15px; font-weight: 700; letter-spacing: -0.3px; }
+  .logo-text span { color: var(--accent); }
+
+  .nav { flex: 1; padding: 14px 10px; overflow-y: auto; }
+
+  .nav-label {
+    font-size: 10px; font-weight: 600; letter-spacing: 1.2px;
+    color: var(--muted2); padding: 12px 10px 6px; text-transform: uppercase;
+  }
+
+  .nav-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 9px 12px; border-radius: 8px;
+    cursor: pointer; font-size: 13.5px; font-weight: 500;
+    color: var(--muted); transition: all 0.15s; margin-bottom: 2px;
+    position: relative;
+  }
+
+  .nav-item:hover { background: var(--surface2); color: var(--text); }
+
+  .nav-item.active {
+    background: rgba(79,142,247,0.12);
+    color: var(--accent);
+  }
+
+  .nav-item.active::before {
+    content: '';
+    position: absolute; left: 0; top: 50%; transform: translateY(-50%);
+    width: 3px; height: 60%; background: var(--accent);
+    border-radius: 0 3px 3px 0;
+  }
+
+  .nav-badge {
+    margin-left: auto; font-size: 10px; font-weight: 600;
+    background: var(--accent2); color: #fff;
+    padding: 2px 7px; border-radius: 20px;
+  }
+
+  .nav-item svg { width: 16px; height: 16px; flex-shrink: 0; }
+
+  .sidebar-footer {
+    padding: 14px 10px;
+    border-top: 1px solid var(--border);
+  }
+
+  .user-card {
+    display: flex; align-items: center; gap: 10px;
+    padding: 9px 10px; border-radius: 8px; cursor: pointer;
+    transition: background 0.15s;
+  }
+  .user-card:hover { background: var(--surface2); }
+
+  .avatar {
+    width: 32px; height: 32px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent2), var(--accent));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 700; flex-shrink: 0; color: #fff;
+  }
+
+  .user-info { flex: 1; min-width: 0; }
+  .user-name { font-size: 12.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .user-role { font-size: 11px; color: var(--muted); }
+
+  /* Main */
+  .main { margin-left: 230px; min-height: 100vh; }
+
+  .topbar {
+    position: sticky; top: 0; z-index: 50;
+    background: rgba(13,15,20,0.85);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 28px;
+    height: 58px;
+    display: flex; align-items: center; gap: 16px;
+  }
+
+  .page-title { font-size: 15px; font-weight: 600; }
+  .breadcrumb { font-size: 12px; color: var(--muted); }
+  .breadcrumb span { color: var(--text); font-weight: 500; }
+
+  .topbar-right { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+
+  .btn {
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 8px 16px; border-radius: 8px; border: none;
+    font-family: var(--font); font-size: 13px; font-weight: 500;
+    cursor: pointer; transition: all 0.15s; white-space: nowrap;
+  }
+
+  .btn-primary {
+    background: var(--accent); color: #fff;
+  }
+  .btn-primary:hover { background: #3a7aed; transform: translateY(-1px); }
+
+  .btn-ghost {
+    background: transparent; color: var(--muted);
+    border: 1px solid var(--border2);
+  }
+  .btn-ghost:hover { background: var(--surface2); color: var(--text); }
+
+  .btn-danger {
+    background: rgba(247,111,111,0.12); color: var(--red);
+    border: 1px solid rgba(247,111,111,0.2);
+  }
+  .btn-danger:hover { background: rgba(247,111,111,0.2); }
+
+  .btn svg { width: 14px; height: 14px; }
+
+  .icon-btn {
+    width: 36px; height: 36px; border-radius: 8px;
+    background: var(--surface2); border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; color: var(--muted); transition: all 0.15s;
+  }
+  .icon-btn:hover { color: var(--text); border-color: var(--border2); }
+  .icon-btn svg { width: 15px; height: 15px; }
+
+  .content { padding: 24px 28px; }
+
+  /* Stats Cards */
+  .stats-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    gap: 14px; margin-bottom: 24px;
+  }
+
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px; padding: 18px 20px;
+    transition: border-color 0.2s;
+  }
+  .stat-card:hover { border-color: var(--border2); }
+
+  .stat-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+
+  .stat-icon {
+    width: 36px; height: 36px; border-radius: 9px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+  }
+
+  .stat-change {
+    font-size: 11.5px; font-weight: 600; padding: 3px 8px;
+    border-radius: 20px; display: flex; align-items: center; gap: 3px;
+  }
+  .stat-change.up { background: rgba(62,207,142,0.1); color: var(--green); }
+  .stat-change.down { background: rgba(247,111,111,0.1); color: var(--red); }
+
+  .stat-value { font-size: 26px; font-weight: 700; letter-spacing: -0.5px; margin-bottom: 3px; }
+  .stat-label { font-size: 12px; color: var(--muted); }
+
+  /* Panels Row */
+  .panels-row {
+    display: grid; grid-template-columns: 1fr 340px;
+    gap: 14px; margin-bottom: 24px;
+  }
+
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px; overflow: hidden;
+  }
+
+  .panel-header {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+
+  .panel-title { font-size: 14px; font-weight: 600; }
+  .panel-sub { font-size: 12px; color: var(--muted); margin-top: 1px; }
+
+  .panel-body { padding: 20px; }
+
+  /* Table */
+  .table-wrap { overflow-x: auto; }
+
+  table { width: 100%; border-collapse: collapse; }
+
+  thead th {
+    font-size: 11px; font-weight: 600; letter-spacing: 0.6px;
+    text-transform: uppercase; color: var(--muted);
+    padding: 10px 14px; text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+
+  tbody tr {
+    transition: background 0.12s;
+    cursor: pointer;
+  }
+  tbody tr:hover { background: rgba(255,255,255,0.02); }
+
+  tbody td {
+    padding: 13px 14px; font-size: 13px;
+    border-bottom: 1px solid rgba(37,42,58,0.6);
+    vertical-align: middle;
+  }
+
+  .quiz-name { font-weight: 500; }
+  .quiz-name small { display: block; font-size: 11px; color: var(--muted); font-weight: 400; margin-top: 1px; }
+
+  .tag {
+    display: inline-flex; align-items: center;
+    padding: 3px 9px; border-radius: 5px;
+    font-size: 11px; font-weight: 500;
+  }
+  .tag-blue { background: rgba(79,142,247,0.12); color: var(--accent); }
+  .tag-purple { background: rgba(124,92,252,0.12); color: var(--accent2); }
+  .tag-orange { background: rgba(247,147,79,0.12); color: var(--accent3); }
+  .tag-green { background: rgba(62,207,142,0.12); color: var(--green); }
+  .tag-red { background: rgba(247,111,111,0.12); color: var(--red); }
+  .tag-gray { background: rgba(122,128,160,0.12); color: var(--muted); }
+
+  .status-dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    display: inline-block; margin-right: 6px;
+  }
+
+  .actions-cell { display: flex; gap: 6px; }
+
+  .mini-btn {
+    padding: 5px 10px; border-radius: 6px; font-size: 11.5px;
+    font-family: var(--font); font-weight: 500; cursor: pointer;
+    border: 1px solid var(--border2); background: transparent;
+    color: var(--muted); transition: all 0.13s;
+  }
+  .mini-btn:hover { background: var(--surface2); color: var(--text); }
+  .mini-btn.edit:hover { border-color: var(--accent); color: var(--accent); }
+  .mini-btn.del:hover { border-color: var(--red); color: var(--red); }
+
+  /* Progress bars */
+  .progress { height: 5px; background: var(--border); border-radius: 3px; overflow: hidden; }
+  .progress-fill { height: 100%; border-radius: 3px; transition: width 0.4s; }
+
+  /* Recent Activity */
+  .activity-list { display: flex; flex-direction: column; gap: 0; }
+
+  .activity-item {
+    display: flex; align-items: flex-start; gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .activity-item:last-child { border-bottom: none; }
+
+  .activity-dot {
+    width: 8px; height: 8px; border-radius: 50%; margin-top: 5px;
+    flex-shrink: 0;
+  }
+
+  .activity-text { font-size: 12.5px; line-height: 1.5; }
+  .activity-text b { font-weight: 600; }
+  .activity-time { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+  /* Bottom Row */
+  .bottom-row {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+
+  /* Question bank */
+  .question-item {
+    padding: 14px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .question-item:last-child { border-bottom: none; }
+
+  .q-text { font-size: 13px; font-weight: 500; margin-bottom: 8px; line-height: 1.4; }
+
+  .q-options { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 8px; }
+
+  .q-opt {
+    font-size: 11.5px; padding: 4px 10px;
+    border-radius: 5px; border: 1px solid var(--border2);
+    color: var(--muted);
+  }
+  .q-opt.correct {
+    border-color: rgba(62,207,142,0.3);
+    background: rgba(62,207,142,0.08);
+    color: var(--green);
+  }
+
+  .q-meta { display: flex; gap: 8px; flex-wrap: wrap; }
+
+  /* Chart bars */
+  .chart-bars {
+    display: flex; align-items: flex-end; gap: 8px; height: 80px; padding: 0 4px;
+  }
+  .bar-wrap { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .bar {
+    width: 100%; border-radius: 4px 4px 0 0;
+    background: linear-gradient(180deg, var(--accent), var(--accent2));
+    opacity: 0.8; transition: opacity 0.2s;
+    cursor: pointer;
+  }
+  .bar:hover { opacity: 1; }
+  .bar-label { font-size: 10px; color: var(--muted); }
+
+  /* Modal */
+  .modal-overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.7); backdrop-filter: blur(4px);
+    z-index: 200; display: none;
+    align-items: center; justify-content: center;
+  }
+  .modal-overlay.show { display: flex; }
+
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border2);
+    border-radius: 14px; width: 560px; max-width: 95vw;
+    max-height: 90vh; overflow-y: auto;
+    animation: modalIn 0.2s ease;
+  }
+
+  @keyframes modalIn {
+    from { opacity: 0; transform: scale(0.95) translateY(10px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+  }
+
+  .modal-header {
+    padding: 20px 24px 16px;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+
+  .modal-title { font-size: 15px; font-weight: 600; }
+
+  .modal-close {
+    width: 30px; height: 30px; border-radius: 7px;
+    background: var(--surface2); border: none; cursor: pointer;
+    color: var(--muted); display: flex; align-items: center; justify-content: center;
+    transition: all 0.15s;
+  }
+  .modal-close:hover { background: var(--border); color: var(--text); }
+
+  .modal-body { padding: 20px 24px; }
+
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .form-row.single { grid-template-columns: 1fr; }
+
+  .form-group { margin-bottom: 16px; }
+  .form-label { font-size: 12px; font-weight: 500; color: var(--muted); margin-bottom: 6px; display: block; }
+
+  .form-input, .form-select, .form-textarea {
+    width: 100%; background: var(--bg);
+    border: 1px solid var(--border2); border-radius: 8px;
+    color: var(--text); font-family: var(--font); font-size: 13px;
+    padding: 9px 13px; transition: border-color 0.15s; outline: none;
+  }
+  .form-input:focus, .form-select:focus, .form-textarea:focus {
+    border-color: var(--accent);
+  }
+  .form-textarea { resize: vertical; min-height: 80px; line-height: 1.5; }
+  .form-select option { background: var(--surface); }
+
+  .option-inputs { display: flex; flex-direction: column; gap: 8px; }
+
+  .option-row {
+    display: flex; align-items: center; gap: 8px;
+  }
+
+  .option-radio {
+    width: 16px; height: 16px; accent-color: var(--green); cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .modal-footer {
+    padding: 14px 24px;
+    border-top: 1px solid var(--border);
+    display: flex; justify-content: flex-end; gap: 10px;
+  }
+
+  /* Search */
+  .search-box {
+    display: flex; align-items: center; gap: 8px;
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 8px; padding: 7px 13px;
+    transition: border-color 0.15s;
+  }
+  .search-box:focus-within { border-color: var(--accent); }
+  .search-box svg { width: 14px; height: 14px; color: var(--muted); flex-shrink: 0; }
+  .search-box input {
+    background: none; border: none; outline: none;
+    font-family: var(--font); font-size: 13px; color: var(--text);
+    width: 180px;
+  }
+  .search-box input::placeholder { color: var(--muted2); }
+
+  /* Tabs */
+  .tabs { display: flex; gap: 2px; background: var(--bg); border-radius: 9px; padding: 3px; }
+
+  .tab {
+    padding: 6px 14px; border-radius: 7px;
+    font-size: 12.5px; font-weight: 500; cursor: pointer;
+    color: var(--muted); transition: all 0.15s;
+  }
+  .tab.active { background: var(--surface2); color: var(--text); }
+  .tab:hover:not(.active) { color: var(--text); }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 5px; height: 5px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+
+  /* Notification dot */
+  .notif-wrap { position: relative; }
+  .notif-dot {
+    position: absolute; top: -2px; right: -2px;
+    width: 8px; height: 8px; background: var(--red);
+    border-radius: 50%; border: 2px solid var(--bg);
+  }
+
+  /* Responsive: hide on small */
+  @media (max-width: 1100px) {
+    .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    .panels-row, .bottom-row { grid-template-columns: 1fr; }
+  }
+
+  /* Toast */
+  .toast-container {
+    position: fixed; bottom: 24px; right: 24px;
+    z-index: 999; display: flex; flex-direction: column; gap: 8px;
+  }
+  .toast {
+    background: var(--surface2); border: 1px solid var(--border2);
+    border-radius: 10px; padding: 12px 16px;
+    font-size: 13px; font-weight: 500;
+    display: flex; align-items: center; gap: 10px;
+    animation: toastIn 0.3s ease;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+    max-width: 300px;
+  }
+  @keyframes toastIn {
+    from { opacity: 0; transform: translateX(20px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+  .toast-icon { font-size: 16px; }
+
+  /* Empty state */
+  .empty-state { text-align: center; padding: 40px 20px; color: var(--muted); }
+  .empty-state svg { width: 40px; height: 40px; margin: 0 auto 12px; opacity: 0.3; display: block; }
+  .empty-state p { font-size: 13px; }
+
+  /* Views */
+  .view { display: none; }
+  .view.active { display: block; }
+</style>
+</head>
+<body>
+
+<aside class="sidebar">
+  <div class="logo">
+    <div class="logo-icon">KV</div> <div class="logo-text">Quiz<span>Forge</span></div>
+  </div>
+
+  <nav class="nav">
+    <div class="nav-label">Main</div>
+    <div class="nav-item active" onclick="switchView('dashboard', this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      Dashboard
+    </div>
+    <div class="nav-item" onclick="switchView('quizzes', this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+      Quizzes
+      <span class="nav-badge">12</span>
+    </div>
+    <div class="nav-item" onclick="switchView('questions', this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 015.83 1c0 2-3 3-3 3M12 17h.01"/></svg>
+      Questions
+    </div>
+    <div class="nav-item" onclick="switchView('results', this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+      Results
+      <span class="nav-badge" style="background:var(--accent3)">3</span>
+    </div>
+
+    <div class="nav-label">Manage</div>
+    <div class="nav-item" onclick="switchView('users', this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
+      Users
+    </div>
+    <div class="nav-item" onclick="switchView('categories', this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 10h16M4 14h16M4 18h16"/></svg>
+      Categories
+    </div>
+    <div class="nav-item" onclick="switchView('settings', this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93l-1.41 1.41M4.93 4.93l1.41 1.41M12 2v2M12 20v2M20 12h2M2 12h2M19.07 19.07l-1.41-1.41M4.93 19.07l1.41-1.41"/></svg>
+      Settings
+    </div>
+  </nav>
+
+  <div class="sidebar-footer">
+    <div class="user-card">
+      <div class="avatar">KV</div> <div class="user-info">
+        <div class="user-name">Krishna Vamshi</div> <div class="user-role">Super Admin</div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<div class="main">
+  <div class="topbar">
+    <div>
+      <div class="page-title" id="page-title">Dashboard</div>
+    </div>
+    <div class="topbar-right">
+      <div class="search-box">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+        <input type="text" placeholder="Search quizzes, users...">
+      </div>
+      <div class="notif-wrap">
+        <div class="icon-btn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 01-3.46 0"/></svg>
+        </div>
+        <div class="notif-dot"></div>
+      </div>
+      <button class="btn btn-primary" onclick="openCreateQuizModal()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        New Quiz
+      </button>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <div class="view active" id="view-dashboard">
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-header">
+            <div class="stat-icon" style="background:rgba(79,142,247,0.12)">📋</div>
+            <div class="stat-change up">↑ 8%</div>
+          </div>
+          <div class="stat-value">48</div>
+          <div class="stat-label">Total Quizzes</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-header">
+            <div class="stat-icon" style="background:rgba(124,92,252,0.12)">👥</div>
+            <div class="stat-change up">↑ 22%</div>
+          </div>
+          <div class="stat-value">1,284</div>
+          <div class="stat-label">Active Users</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-header">
+            <div class="stat-icon" style="background:rgba(62,207,142,0.12)">✅</div>
+            <div class="stat-change up">↑ 14%</div>
+          </div>
+          <div class="stat-value">9,742</div>
+          <div class="stat-label">Attempts This Month</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-header">
+            <div class="stat-icon" style="background:rgba(247,147,79,0.12)">🎯</div>
+            <div class="stat-change down">↓ 3%</div>
+          </div>
+          <div class="stat-value">68.4%</div>
+          <div class="stat-label">Avg. Pass Rate</div>
+        </div>
+      </div>
+
+      <div class="panels-row">
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <div class="panel-title">Recent Quizzes</div>
+              <div class="panel-sub">All active quizzes</div>
+            </div>
+            <button class="btn btn-ghost" style="font-size:12px;padding:6px 12px" onclick="switchView('quizzes', null)">View All</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Quiz Name</th>
+                  <th>Category</th>
+                  <th>Attempts</th>
+                  <th>Pass Rate</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="dash-quiz-tbody">
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <div class="panel-title">Recent Activity</div>
+            </div>
+          </div>
+          <div class="panel-body">
+            <div class="activity-list">
+              <div class="activity-item">
+                <div class="activity-dot" style="background:var(--green)"></div>
+                <div>
+                  <div class="activity-text"><b>Priya Sharma</b> passed JavaScript Basics with 92%</div>
+                  <div class="activity-time">2 minutes ago</div>
+                </div>
+              </div>
+              <div class="activity-item">
+                <div class="activity-dot" style="background:var(--accent)"></div>
+                <div>
+                  <div class="activity-text">New quiz <b>"Python OOP Mastery"</b> was created</div>
+                  <div class="activity-time">18 minutes ago</div>
+                </div>
+              </div>
+              <div class="activity-item">
+                <div class="activity-dot" style="background:var(--red)"></div>
+                <div>
+                  <div class="activity-text"><b>Rahul Verma</b> failed Data Structures (44%)</div>
+                  <div class="activity-time">34 minutes ago</div>
+                </div>
+              </div>
+              <div class="activity-item">
+                <div class="activity-dot" style="background:var(--yellow)"></div>
+                <div>
+                  <div class="activity-text">Category <b>"DevOps"</b> was added</div>
+                  <div class="activity-time">1 hour ago</div>
+                </div>
+              </div>
+              <div class="activity-item">
+                <div class="activity-dot" style="background:var(--accent2)"></div>
+                <div>
+                  <div class="activity-text"><b>45 new users</b> registered today</div>
+                  <div class="activity-time">2 hours ago</div>
+                </div>
+              </div>
+              <div class="activity-item">
+                <div class="activity-dot" style="background:var(--green)"></div>
+                <div>
+                  <div class="activity-text"><b>Anita Patel</b> scored 100% on HTML Basics</div>
+                  <div class="activity-time">3 hours ago</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="bottom-row">
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <div class="panel-title">Weekly Attempts</div>
+              <div class="panel-sub">Last 7 days overview</div>
+            </div>
+          </div>
+          <div class="panel-body">
+            <div class="chart-bars" id="weekly-chart"></div>
+            <div style="display:flex;gap:14px;margin-top:14px;">
+              <div style="font-size:12px;color:var(--muted)">Total: <b style="color:var(--text)">2,841</b></div>
+              <div style="font-size:12px;color:var(--muted)">Best: <b style="color:var(--green)">Mon (541)</b></div>
+              <div style="font-size:12px;color:var(--muted)">Avg: <b style="color:var(--text)">406/day</b></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">Top Performing</div>
+          </div>
+          <div class="panel-body" style="padding-top:10px">
+            <div id="top-quizzes"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="view" id="view-quizzes">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px">
+        <div>
+          <div style="font-size:14px;font-weight:600">All Quizzes</div>
+          <div style="font-size:12px;color:var(--muted);margin-top:2px">Manage all your quiz content</div>
+        </div>
+        <div style="display:flex;gap:10px;align-items:center">
+          <div class="tabs">
+            <div class="tab active" onclick="filterQuizzes('all',this)">All</div>
+            <div class="tab" onclick="filterQuizzes('active',this)">Active</div>
+            <div class="tab" onclick="filterQuizzes('draft',this)">Draft</div>
+          </div>
+          <button class="btn btn-primary" onclick="openCreateQuizModal()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            New Quiz
+          </button>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Quiz Name</th>
+                <th>Category</th>
+                <th>Questions</th>
+                <th>Time Limit</th>
+                <th>Attempts</th>
+                <th>Pass Rate</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="quizzes-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="view" id="view-questions">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px">
+        <div>
+          <div style="font-size:14px;font-weight:600">Question Bank</div>
+          <div style="font-size:12px;color:var(--muted);margin-top:2px">All questions across quizzes</div>
+        </div>
+        <button class="btn btn-primary" onclick="openAddQuestionModal()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Add Question
+        </button>
+      </div>
+      <div class="panel">
+        <div class="panel-body" style="padding:0 20px">
+          <div id="questions-list"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="view" id="view-results">
+      <div style="margin-bottom:18px">
+        <div style="font-size:14px;font-weight:600">Quiz Results</div>
+        <div style="font-size:12px;color:var(--muted);margin-top:2px">Participant performance overview</div>
+      </div>
+      <div class="panel">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Participant</th>
+                <th>Quiz</th>
+                <th>Score</th>
+                <th>Time Taken</th>
+                <th>Status</th>
+                <th>Date</th>
+              </tr>
+            </thead>
+            <tbody id="results-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="view" id="view-users">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px">
+        <div>
+          <div style="font-size:14px;font-weight:600">Users</div>
+          <div style="font-size:12px;color:var(--muted);margin-top:2px">Manage participants and admins</div>
+        </div>
+        <button class="btn btn-primary" onclick="showToast('Invite feature coming soon!','💌')">+ Invite User</button>
+      </div>
+      <div class="panel">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>User</th><th>Email</th><th>Role</th><th>Quizzes</th><th>Avg Score</th><th>Joined</th><th>Actions</th></tr>
+            </thead>
+            <tbody id="users-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="view" id="view-categories">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px">
+        <div>
+          <div style="font-size:14px;font-weight:600">Categories</div>
+        </div>
+        <button class="btn btn-primary" onclick="openAddCategoryModal()">+ Add Category</button>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px" id="categories-grid"></div>
+    </div>
+
+    <div class="view" id="view-settings">
+      <div style="max-width:560px">
+        <div style="font-size:14px;font-weight:600;margin-bottom:18px">General Settings</div>
+        <div class="panel" style="margin-bottom:16px">
+          <div class="panel-header"><div class="panel-title">Quiz Defaults</div></div>
+          <div class="panel-body">
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Default Time Limit (min)</label>
+                <input class="form-input" type="number" value="30">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Pass Score (%)</label>
+                <input class="form-input" type="number" value="60">
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Questions Per Page</label>
+              <input class="form-input" type="number" value="1">
+            </div>
+            <div style="display:flex;gap:10px;align-items:center;padding:8px 0">
+              <input type="checkbox" checked id="shuffle" style="accent-color:var(--accent);width:15px;height:15px">
+              <label for="shuffle" style="font-size:13px;cursor:pointer">Shuffle questions by default</label>
+            </div>
+            <div style="display:flex;gap:10px;align-items:center;padding:8px 0">
+              <input type="checkbox" checked id="showscore" style="accent-color:var(--accent);width:15px;height:15px">
+              <label for="showscore" style="font-size:13px;cursor:pointer">Show score immediately after quiz</label>
+            </div>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-header"><div class="panel-title">Notifications</div></div>
+          <div class="panel-body">
+            <div style="display:flex;gap:10px;align-items:center;padding:8px 0">
+              <input type="checkbox" checked id="notif1" style="accent-color:var(--accent);width:15px;height:15px">
+              <label for="notif1" style="font-size:13px;cursor:pointer">Email on new quiz attempt</label>
+            </div>
+            <div style="display:flex;gap:10px;align-items:center;padding:8px 0">
+              <input type="checkbox" id="notif2" style="accent-color:var(--accent);width:15px;height:15px">
+              <label for="notif2" style="font-size:13px;cursor:pointer">Email on perfect score</label>
+            </div>
+          </div>
+        </div>
+        <div style="margin-top:14px;display:flex;gap:10px">
+          <button class="btn btn-primary" onclick="showToast('Settings saved!','✅')">Save Settings</button>
+          <button class="btn btn-ghost">Reset</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div class="modal-overlay" id="quiz-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="modal-quiz-title">Create New Quiz</div>
+      <button class="modal-close" onclick="closeModal('quiz-modal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Quiz Title *</label>
+          <input class="form-input" id="quiz-title-input" placeholder="e.g. JavaScript Basics">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Category *</label>
+          <select class="form-select" id="quiz-cat-input">
+            <option>JavaScript</option>
+            <option>Python</option>
+            <option>React</option>
+            <option>Data Structures</option>
+            <option>DevOps</option>
+            <option>HTML / CSS</option>
+            <option>SQL</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row single">
+        <div class="form-group">
+          <label class="form-label">Description</label>
+          <textarea class="form-textarea" id="quiz-desc-input" placeholder="Brief description of this quiz..."></textarea>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Time Limit (minutes)</label>
+          <input class="form-input" type="number" id="quiz-time-input" value="30">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Pass Score (%)</label>
+          <input class="form-input" type="number" id="quiz-pass-input" value="60">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Difficulty</label>
+          <select class="form-select" id="quiz-diff-input">
+            <option>Easy</option>
+            <option selected>Medium</option>
+            <option>Hard</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Status</label>
+          <select class="form-select" id="quiz-status-input">
+            <option>Active</option>
+            <option>Draft</option>
+            <option>Archived</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('quiz-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveQuiz()">Save Quiz</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="question-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Add New Question</div>
+      <button class="modal-close" onclick="closeModal('question-modal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label">Question Text *</label>
+        <textarea class="form-textarea" id="q-text-input" placeholder="Enter your question here..."></textarea>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Quiz</label>
+          <select class="form-select" id="q-quiz-input">
+            <option>JavaScript Basics</option>
+            <option>Python Fundamentals</option>
+            <option>React Deep Dive</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Difficulty</label>
+          <select class="form-select" id="q-diff-input">
+            <option>Easy</option>
+            <option selected>Medium</option>
+            <option>Hard</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Options (select correct answer)</label>
+        <div class="option-inputs">
+          <div class="option-row">
+            <input type="radio" name="correct" class="option-radio" value="0" checked>
+            <input class="form-input" placeholder="Option A" id="opt-0">
+          </div>
+          <div class="option-row">
+            <input type="radio" name="correct" class="option-radio" value="1">
+            <input class="form-input" placeholder="Option B" id="opt-1">
+          </div>
+          <div class="option-row">
+            <input type="radio" name="correct" class="option-radio" value="2">
+            <input class="form-input" placeholder="Option C" id="opt-2">
+          </div>
+          <div class="option-row">
+            <input type="radio" name="correct" class="option-radio" value="3">
+            <input class="form-input" placeholder="Option D" id="opt-3">
+          </div>
+        </div>
+        <div style="font-size:11px;color:var(--muted);margin-top:8px">● Radio button = correct answer</div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('question-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveQuestion()">Add Question</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="category-modal">
+  <div class="modal" style="width:420px">
+    <div class="modal-header">
+      <div class="modal-title">Add Category</div>
+      <button class="modal-close" onclick="closeModal('category-modal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label">Category Name</label>
+        <input class="form-input" id="cat-name-input" placeholder="e.g. Machine Learning">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Icon (emoji)</label>
+        <input class="form-input" id="cat-icon-input" placeholder="🤖" maxlength="2">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Description</label>
+        <textarea class="form-textarea" id="cat-desc-input" placeholder="Short description..." style="min-height:60px"></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('category-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveCategory()">Add Category</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-container" id="toast-container"></div>
+
+<script>
+// ============================================================
+// DATA
+// ============================================================
+let quizzes = [
+  { id:1, title:'JavaScript Basics', category:'JavaScript', questions:20, time:30, attempts:342, passRate:78, status:'Active', difficulty:'Easy' },
+  { id:2, title:'Python Fundamentals', category:'Python', questions:25, time:45, attempts:281, passRate:65, status:'Active', difficulty:'Medium' },
+  { id:3, title:'React Deep Dive', category:'React', questions:30, time:60, attempts:198, passRate:54, status:'Active', difficulty:'Hard' },
+  { id:4, title:'Data Structures & Algo', category:'Data Structures', questions:35, time:90, attempts:156, passRate:42, status:'Active', difficulty:'Hard' },
+  { id:5, title:'HTML & CSS Mastery', category:'HTML / CSS', questions:18, time:25, attempts:412, passRate:88, status:'Active', difficulty:'Easy' },
+  { id:6, title:'SQL Queries', category:'SQL', questions:22, time:40, attempts:134, passRate:71, status:'Draft', difficulty:'Medium' },
+  { id:7, title:'DevOps Essentials', category:'DevOps', questions:28, time:50, attempts:89, passRate:60, status:'Draft', difficulty:'Medium' },
+  { id:8, title:'Python OOP Mastery', category:'Python', questions:24, time:45, attempts:0, passRate:0, status:'Draft', difficulty:'Hard' },
+];
+
+let questions = [
+  { id:1, text:'Which keyword is used to declare a variable in JavaScript that cannot be reassigned?', quiz:'JavaScript Basics', difficulty:'Easy', options:['var','let','const','def'], correct:2 },
+  { id:2, text:'What does the "this" keyword refer to in an arrow function?', quiz:'JavaScript Basics', difficulty:'Hard', options:['The function itself','The global object','The enclosing lexical context','undefined'], correct:2 },
+  { id:3, text:'Which Python method is used to add an element to the end of a list?', quiz:'Python Fundamentals', difficulty:'Easy', options:['add()','insert()','append()','push()'], correct:2 },
+  { id:4, text:'What is the time complexity of Binary Search?', quiz:'Data Structures & Algo', difficulty:'Medium', options:['O(n)','O(log n)','O(n²)','O(1)'], correct:1 },
+  { id:5, text:'Which React hook is used for side effects?', quiz:'React Deep Dive', difficulty:'Medium', options:['useState','useRef','useContext','useEffect'], correct:3 },
+];
+
+let results = [
+  { name:'Priya Sharma', email:'priya@email.com', quiz:'JavaScript Basics', score:92, total:100, time:'18:42', status:'Pass', date:'Today, 2:45 PM' },
+  { name:'Rahul Verma', email:'rahul@email.com', quiz:'Data Structures & Algo', score:44, total:100, time:'54:10', status:'Fail', date:'Today, 1:30 PM' },
+  { name:'Anita Patel', email:'anita@email.com', quiz:'HTML & CSS Mastery', score:100, total:100, time:'12:05', status:'Pass', date:'Today, 12:00 PM' },
+  { name:'Suresh Nair', email:'suresh@email.com', quiz:'Python Fundamentals', score:72, total:100, time:'32:18', status:'Pass', date:'Yesterday' },
+  { name:'Meera Iyer', email:'meera@email.com', quiz:'React Deep Dive', score:58, total:100, time:'47:55', status:'Fail', date:'Yesterday' },
+  { name:'Kiran Reddy', email:'kiran@email.com', quiz:'SQL Queries', score:81, total:100, time:'28:30', status:'Pass', date:'2 days ago' },
+];
+
+let users = [
+  { name:'Priya Sharma', email:'priya@email.com', role:'User', quizzes:12, avgScore:84, joined:'Jan 2025' },
+  { name:'Rahul Verma', email:'rahul@email.com', role:'User', quizzes:8, avgScore:61, joined:'Feb 2025' },
+  { name:'Krishna Vamshi', email:'krishna.vamshi@example.com', role:'Admin', quizzes:48, avgScore:95, joined:'Dec 2024' }, // Updated User
+  { name:'Anita Patel', email:'anita@email.com', role:'User', quizzes:5, avgScore:92, joined:'Mar 2025' },
+  { name:'Suresh Nair', email:'suresh@email.com', role:'User', quizzes:15, avgScore:78, joined:'Jan 2025' },
+];
+
+let categories = [
+  { name:'JavaScript', icon:'⚡', desc:'Frontend & backend JS', count:8 },
+  { name:'Python', icon:'🐍', desc:'General purpose language', count:6 },
+  { name:'React', icon:'⚛️', desc:'UI component library', count:5 },
+  { name:'Data Structures', icon:'🗂️', desc:'Algorithms & DSA', count:4 },
+  { name:'HTML / CSS', icon:'🎨', desc:'Web markup & styling', count:7 },
+  { name:'SQL', icon:'🗄️', desc:'Database querying', count:3 },
+  { name:'DevOps', icon:'🚀', desc:'CI/CD & infrastructure', count:4 },
+];
+
+let currentFilter = 'all';
+let editingQuizId = null;
+
+// ============================================================
+// NAVIGATION
+// ============================================================
+function switchView(view, el) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('view-' + view).classList.add('active');
+  if (el) el.classList.add('active');
+  const titles = { dashboard:'Dashboard', quizzes:'Quizzes', questions:'Question Bank', results:'Results', users:'Users', categories:'Categories', settings:'Settings' };
+  document.getElementById('page-title').textContent = titles[view] || view;
+  if (view === 'quizzes') renderQuizzesTable(quizzes);
+  if (view === 'questions') renderQuestions();
+  if (view === 'results') renderResults();
+  if (view === 'users') renderUsers();
+  if (view === 'categories') renderCategories();
+}
+
+// ============================================================
+// DASHBOARD INIT
+// ============================================================
+function initDashboard() {
+  // Dashboard quiz table
+  const tbody = document.getElementById('dash-quiz-tbody');
+  tbody.innerHTML = quizzes.slice(0,5).map(q => `
+    <tr>
+      <td>
+        <div class="quiz-name">${q.title}</div>
+        <div class="quiz-name"><small>${q.difficulty}</small></div>
+      </td>
+      <td><span class="tag ${catColor(q.category)}">${q.category}</span></td>
+      <td style="font-family:var(--mono);font-size:12.5px">${q.attempts.toLocaleString()}</td>
+      <td>
+        <div style="display:flex;align-items:center;gap:8px">
+          <div class="progress" style="width:70px"><div class="progress-fill" style="width:${q.passRate}%;background:${q.passRate>70?'var(--green)':q.passRate>50?'var(--yellow)':'var(--red)'}"></div></div>
+          <span style="font-size:12px;color:var(--muted)">${q.passRate}%</span>
+        </div>
+      </td>
+      <td><span class="tag ${q.status==='Active'?'tag-green':'tag-gray'}"><span class="status-dot" style="background:${q.status==='Active'?'var(--green)':'var(--muted)'}"></span>${q.status}</span></td>
+    </tr>
+  `).join('');
+
+  // Weekly chart
+  const days = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+  const vals = [541, 420, 380, 490, 350, 260, 400];
+  const max = Math.max(...vals);
+  document.getElementById('weekly-chart').innerHTML = days.map((d,i) => `
+    <div class="bar-wrap">
+      <div class="bar" style="height:${(vals[i]/max)*65}px" title="${vals[i]} attempts"></div>
+      <div class="bar-label">${d}</div>
+    </div>
+  `).join('');
+
+  // Top quizzes
+  const top = [...quizzes].sort((a,b) => b.passRate - a.passRate).slice(0,4);
+  document.getElementById('top-quizzes').innerHTML = top.map((q,i) => `
+    <div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border)">
+      <div style="font-size:13px;font-weight:700;color:var(--muted2);width:20px">${i+1}</div>
+      <div style="flex:1">
+        <div style="font-size:13px;font-weight:500">${q.title}</div>
+        <div style="font-size:11px;color:var(--muted);margin-top:2px">${q.attempts} attempts</div>
+      </div>
+      <div style="font-size:14px;font-weight:700;color:${q.passRate>70?'var(--green)':q.passRate>50?'var(--yellow)':'var(--red)'}">${q.passRate}%</div>
+    </div>
+  `).join('');
+}
+
+// ============================================================
+// QUIZZES TABLE
+// ============================================================
+function catColor(cat) {
+  const map = { 'JavaScript':'tag-yellow', 'Python':'tag-blue', 'React':'tag-purple', 'HTML / CSS':'tag-orange', 'Data Structures':'tag-green', 'SQL':'tag-blue', 'DevOps':'tag-orange' };
+  return map[cat] || 'tag-gray';
+}
+
+function renderQuizzesTable(data) {
+  const tbody = document.getElementById('quizzes-tbody');
+  if (!data.length) {
+    tbody.innerHTML = `<tr><td colspan="8"><div class="empty-state"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg><p>No quizzes found.</p></div></td></tr>`;
+    return;
+  }
+  tbody.innerHTML = data.map(q => `
+    <tr>
+      <td>
+        <div class="quiz-name">${q.title}</div>
+        <div class="quiz-name"><small>${q.difficulty}</small></div>
+      </td>
+      <td><span class="tag ${catColor(q.category)}">${q.category}</span></td>
+      <td style="font-family:var(--mono);font-size:12.5px">${q.questions}</td>
+      <td style="font-size:12.5px">${q.time} min</td>
+      <td style="font-family:var(--mono);font-size:12.5px">${q.attempts.toLocaleString()}</td>
+      <td>
+        <div style="display:flex;align-items:center;gap:8px">
+          <div class="progress" style="width:60px"><div class="progress-fill" style="width:${q.passRate}%;background:${q.passRate>70?'var(--green)':q.passRate>50?'var(--yellow)':'var(--red)'}"></div></div>
+          <span style="font-size:12px">${q.passRate}%</span>
+        </div>
+      </td>
+      <td><span class="tag ${q.status==='Active'?'tag-green':q.status==='Draft'?'tag-gray':'tag-red'}"><span class="status-dot" style="background:${q.status==='Active'?'var(--green)':q.status==='Draft'?'var(--muted)':'var(--red)'}"></span>${q.status}</span></td>
+      <td>
+        <div class="actions-cell">
+          <button class="mini-btn edit" onclick="editQuiz(${q.id})">Edit</button>
+          <button class="mini-btn del" onclick="deleteQuiz(${q.id})">Delete</button>
+        </div>
+      </td>
+    </tr>
+  `).join('');
+}
+
+function filterQuizzes(filter, el) {
+  currentFilter = filter;
+  document.querySelectorAll('.tabs .tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  const filtered = filter === 'all' ? quizzes : quizzes.filter(q => q.status.toLowerCase() === filter);
+  renderQuizzesTable(filtered);
+}
+
+function deleteQuiz(id) {
+  quizzes = quizzes.filter(q => q.id !== id);
+  renderQuizzesTable(quizzes);
+  initDashboard();
+  showToast('Quiz deleted', '🗑️');
+}
+
+function editQuiz(id) {
+  const q = quizzes.find(x => x.id === id);
+  if (!q) return;
+  editingQuizId = id;
+  document.getElementById('modal-quiz-title').textContent = 'Edit Quiz';
+  document.getElementById('quiz-title-input').value = q.title;
+  document.getElementById('quiz-desc-input').value = '';
+  document.getElementById('quiz-time-input').value = q.time;
+  document.getElementById('quiz-pass-input').value = q.passRate || 60;
+  document.getElementById('quiz-diff-input').value = q.difficulty;
+  document.getElementById('quiz-status-input').value = q.status;
+  openModal('quiz-modal');
+}
+
+// ============================================================
+// QUESTIONS
+// ============================================================
+function renderQuestions() {
+  const list = document.getElementById('questions-list');
+  list.innerHTML = questions.map(q => `
+    <div class="question-item">
+      <div class="q-text">${q.text}</div>
+      <div class="q-options">
+        ${q.options.map((o,i) => `<div class="q-opt ${i===q.correct?'correct':''}">${String.fromCharCode(65+i)}. ${o}</div>`).join('')}
+      </div>
+      <div class="q-meta">
+        <span class="tag tag-blue" style="font-size:10.5px">${q.quiz}</span>
+        <span class="tag ${q.difficulty==='Easy'?'tag-green':q.difficulty==='Medium'?'tag-orange':'tag-red'}" style="font-size:10.5px">${q.difficulty}</span>
+        <button class="mini-btn del" style="font-size:11px;padding:3px 8px" onclick="deleteQuestion(${q.id})">Remove</button>
+      </div>
+    </div>
+  `).join('') || '<div class="empty-state"><p>No questions yet.</p></div>';
+}
+
+function deleteQuestion(id) {
+  questions = questions.filter(q => q.id !== id);
+  renderQuestions();
+  showToast('Question removed', '🗑️');
+}
+
+// ============================================================
+// RESULTS
+// ============================================================
+function renderResults() {
+  document.getElementById('results-tbody').innerHTML = results.map(r => `
+    <tr>
+      <td>
+        <div style="font-weight:500;font-size:13px">${r.name}</div>
+        <div style="font-size:11px;color:var(--muted)">${r.email}</div>
+      </td>
+      <td style="font-size:12.5px">${r.quiz}</td>
+      <td>
+        <span style="font-family:var(--mono);font-size:13px;font-weight:600;color:${r.score>=70?'var(--green)':r.score>=50?'var(--yellow)':'var(--red)'}">${r.score}%</span>
+      </td>
+      <td style="font-family:var(--mono);font-size:12.5px;color:var(--muted)">${r.time}</td>
+      <td><span class="tag ${r.status==='Pass'?'tag-green':'tag-red'}">${r.status}</span></td>
+      <td style="font-size:12px;color:var(--muted)">${r.date}</td>
+    </tr>
+  `).join('');
+}
+
+// ============================================================
+// USERS
+// ============================================================
+function renderUsers() {
+  document.getElementById('users-tbody').innerHTML = users.map(u => `
+    <tr>
+      <td>
+        <div style="display:flex;align-items:center;gap:10px">
+          <div class="avatar" style="width:28px;height:28px;font-size:11px">${u.name.split(' ').map(n=>n[0]).join('')}</div>
+          <span style="font-weight:500;font-size:13px">${u.name}</span>
+        </div>
+      </td>
+      <td style="font-size:12px;color:var(--muted)">${u.email}</td>
+      <td><span class="tag ${u.role==='Admin'?'tag-purple':'tag-blue'}">${u.role}</span></td>
+      <td style="font-family:var(--mono);font-size:12.5px">${u.quizzes}</td>
+      <td style="font-family:var(--mono);font-size:12.5px;color:${u.avgScore>=80?'var(--green)':'var(--text)'}">${u.avgScore}%</td>
+      <td style="font-size:12px;color:var(--muted)">${u.joined}</td>
+      <td>
+        <div class="actions-cell">
+          <button class="mini-btn" onclick="showToast('Viewing ${u.name}\'s profile','👤')">View</button>
+          <button class="mini-btn del" onclick="showToast('User suspended','🚫')">Suspend</button>
+        </div>
+      </td>
+    </tr>
+  `).join('');
+}
+
+// ============================================================
+// CATEGORIES
+// ============================================================
+function renderCategories() {
+  document.getElementById('categories-grid').innerHTML = categories.map((c,i) => `
+    <div class="panel" style="padding:20px;cursor:pointer;transition:all 0.15s" onmouseover="this.style.borderColor='var(--border2)'" onmouseout="this.style.borderColor='var(--border)'">
+      <div style="font-size:28px;margin-bottom:10px">${c.icon}</div>
+      <div style="font-size:14px;font-weight:600;margin-bottom:4px">${c.name}</div>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:12px">${c.desc}</div>
+      <div style="display:flex;align-items:center;justify-content:space-between">
+        <span class="tag tag-blue">${c.count} quizzes</span>
+        <button class="mini-btn del" onclick="deleteCategory(${i})">Remove</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function deleteCategory(i) {
+  categories.splice(i, 1);
+  renderCategories();
+  showToast('Category removed', '🗑️');
+}
+
+// ============================================================
+// MODALS
+// ============================================================
+function openModal(id) { document.getElementById(id).classList.add('show'); }
+function closeModal(id) { document.getElementById(id).classList.remove('show'); editingQuizId = null; }
+
+function openCreateQuizModal() {
+  editingQuizId = null;
+  document.getElementById('modal-quiz-title').textContent = 'Create New Quiz';
+  document.getElementById('quiz-title-input').value = '';
+  document.getElementById('quiz-desc-input').value = '';
+  document.getElementById('quiz-time-input').value = 30;
+  document.getElementById('quiz-pass-input').value = 60;
+  openModal('quiz-modal');
+}
+
+function saveQuiz() {
+  const title = document.getElementById('quiz-title-input').value.trim();
+  if (!title) { showToast('Please enter a quiz title','⚠️'); return; }
+  const cat = document.getElementById('quiz-cat-input').value;
+  const time = parseInt(document.getElementById('quiz-time-input').value) || 30;
+  const pass = parseInt(document.getElementById('quiz-pass-input').value) || 60;
+  const diff = document.getElementById('quiz-diff-input').value;
+  const status = document.getElementById('quiz-status-input').value;
+
+  if (editingQuizId) {
+    const q = quizzes.find(x => x.id === editingQuizId);
+    if (q) { q.title=title; q.category=cat; q.time=time; q.passRate=pass; q.difficulty=diff; q.status=status; }
+    showToast('Quiz updated!', '✅');
+  } else {
+    quizzes.push({ id: Date.now(), title, category:cat, questions:0, time, attempts:0, passRate:0, status, difficulty:diff });
+    showToast('Quiz created!', '🎉');
+  }
+  closeModal('quiz-modal');
+  renderQuizzesTable(quizzes);
+  initDashboard();
+}
+
+function openAddQuestionModal() { openModal('question-modal'); }
+
+function saveQuestion() {
+  const text = document.getElementById('q-text-input').value.trim();
+  if (!text) { showToast('Enter question text','⚠️'); return; }
+  const opts = [0,1,2,3].map(i => document.getElementById('opt-'+i).value || `Option ${String.fromCharCode(65+i)}`);
+  const correct = parseInt(document.querySelector('input[name="correct"]:checked')?.value || 0);
+  const quiz = document.getElementById('q-quiz-input').value;
+  const diff = document.getElementById('q-diff-input').value;
+  questions.push({ id: Date.now(), text, quiz, difficulty:diff, options:opts, correct });
+  closeModal('question-modal');
+  renderQuestions();
+  showToast('Question added!', '✅');
+}
+
+function openAddCategoryModal() { openModal('category-modal'); }
+
+function saveCategory() {
+  const name = document.getElementById('cat-name-input').value.trim();
+  if (!name) { showToast('Enter category name','⚠️'); return; }
+  const icon = document.getElementById('cat-icon-input').value || '📚';
+  const desc = document.getElementById('cat-desc-input').value || '';
+  categories.push({ name, icon, desc, count:0 });
+  closeModal('category-modal');
+  renderCategories();
+  showToast('Category added!', '✅');
+}
+
+// Close modal on overlay click
+document.querySelectorAll('.modal-overlay').forEach(o => {
+  o.addEventListener('click', e => { if (e.target === o) o.classList.remove('show'); });
+});
+
+// ============================================================
+// TOAST
+// ============================================================
+function showToast(msg, icon='ℹ️') {
+  const container = document.getElementById('toast-container');
+  const toast = document.createElement('div');
+  toast.className = 'toast';
+  toast.innerHTML = `<span class="toast-icon">${icon}</span> ${msg}`;
+  container.appendChild(toast);
+  setTimeout(() => { toast.style.opacity='0'; toast.style.transform='translateX(20px)'; toast.style.transition='all 0.3s'; setTimeout(()=>toast.remove(), 300); }, 2800);
+}
+
+// ============================================================
+// INIT
+// ============================================================
+initDashboard();
+renderQuizzesTable(quizzes);
+</script>
+</body>
+</html>
